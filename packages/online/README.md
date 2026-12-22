@@ -14,20 +14,20 @@ The shared access code gives access to a single demo company. It is generated on
    cd ledgerlit-demo
    ```
 
-3. Pick a demo subdomain that points to your VPS. In the repository root, create a private `.env.online-demo` file. Replace the example origin with the HTTPS address you will use.
+3. Point `ledgerlit.shihaabtech.in` to your VPS. In the repository root, create a private `.env.online-demo` file.
 
    ```sh
    if [ ! -e .env.online-demo ]; then
      umask 077
      {
-       printf 'LEDGERLIT_DEMO_PUBLIC_ORIGIN=https://ledgerlit-demo.shihaabtech.in\n'
+       printf 'LEDGERLIT_DEMO_PUBLIC_ORIGIN=https://ledgerlit.shihaabtech.in\n'
        printf 'LEDGERLIT_DEMO_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
        printf 'LEDGERLIT_DEMO_TOKEN=%s\n' "$(openssl rand -hex 32)"
      } > .env.online-demo
    fi
    ```
 
-   The token is the demo access code. Read it on your VPS and share it privately with your testers. Keep the environment file in the application folder outside the public file directory.
+   If the file already exists, edit only `LEDGERLIT_DEMO_PUBLIC_ORIGIN` to use `https://ledgerlit.shihaabtech.in`. The token is the demo access code. Read it on your VPS and share it privately with your testers. Keep the environment file in the application folder outside the public file directory.
 
 4. Start the server and its dedicated PostgreSQL database.
 
@@ -57,7 +57,7 @@ On the Windows development computer, use the same dashboard origin as in `.env.o
 
 ```powershell
 npm ci
-.\scripts\build-online-demo.ps1 -Origin https://ledgerlit-demo.shihaabtech.in
+.\scripts\build-online-demo.ps1 -Origin https://ledgerlit.shihaabtech.in
 ```
 
 Open `output/LedgerLit-Online-Demo/LedgerLit-Online-Demo.exe` and enter the same code. Create a quotation on the phone and watch it appear in Windows. Convert it to an invoice once, then verify both clients show the same invoice and stock balance.
