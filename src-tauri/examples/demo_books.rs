@@ -50,11 +50,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let folder = PathBuf::from(env::args_os().nth(1).ok_or("Pass a new demo folder.")?);
     fs::create_dir(&folder)?;
     let mut store = Store::open(&folder.join("ledgerlit.sqlite3"))?;
+    let owner_password = env::var("LEDGERLIT_SAMPLE_OWNER_PASSWORD").unwrap_or_else(|_| "LedgerLitDemo24".into());
     let owner = store.create_company(input(json!({
         "legalName":"DEMO - Indigo Workshop Supplies","tradeName":"DEMO - Indigo Workshop",
         "gstin":gstin("33AAACD0000A1Z"),"stateCode":"33","address":"12 Sample Street, Chennai 600001",
         "taxpayerType":"regular","effectiveOn":"2026-04-01","financialYearStartsOn":"2026-04-01",
-        "ownerName":"Demo Owner","ownerPassword":"LedgerLitDemo24"
+        "ownerName":"Demo Owner","ownerPassword":owner_password
     })))?;
     store.grant_auditor("Demo Auditor", "246810")?;
     store.save_invoice_design(input(json!({

@@ -8,10 +8,11 @@ import { OnlineDemo } from "./online-demo"
 
 const online = import.meta.env.VITE_LEDGERLIT_ONLINE_DEMO_URL
 const ownerWeb = import.meta.env.VITE_LEDGERLIT_OWNER_WEB === "1"
+const ownerWebBase = new URL(".", window.location.href).href.replace(/\/$/, "")
 
 createRoot(document.getElementById("root")!).render(
   <IconContext.Provider value={{ "aria-hidden": true }}>
-    {ownerWeb ? <OnlineDemo ownerWorkspace origin={window.location.origin} /> :
+    {ownerWeb ? <OnlineDemo ownerWorkspace origin={ownerWebBase} /> :
       online ? <OnlineDemo origin={online === "same-origin" ? window.location.origin : online} /> : <App />}
   </IconContext.Provider>,
 )

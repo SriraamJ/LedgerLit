@@ -14,6 +14,8 @@ if (origin.origin !== configuredOrigin || (origin.protocol !== "https:" && origi
 }
 const origins = new Set([configuredOrigin, "http://tauri.localhost", "tauri://localhost"])
 const directory = resolve(frontend)
+const bind = process.env.LEDGERLIT_OWNER_BIND ?? "127.0.0.1"
+if (!["127.0.0.1", "0.0.0.0"].includes(bind)) throw new Error("Use the loopback or container bind address.")
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const assets = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml" }
@@ -111,7 +113,9 @@ const server = createServer({ requestTimeout: 20000, headersTimeout: 10000 }, as
     if (!request.url?.startsWith("/") || request.url.startsWith("//")) throw new RequestError(400, "Invalid request path.")
     const url = new URL(request.url, configuredOrigin)
     const { method } = request
-    if (method === "GET" && url.pathname === "/health") return send(response, ready ? 200 : 503, { status: ready ? "ready" : "unavailable" })
+    if (method === "GET" && url.pathname === "/health") return send(response, ready ? 200 : 503, {
+      status: ready ? "ready" : "unavailable", workspace: process.env.LEDGERLIT_OWNER_PILOT === "1" ? "owner-pilot" : "private-owner",
+    })
     if (url.pathname.startsWith("/api/")) {
       const requestOrigin = request.headers.origin
       if (requestOrigin && !origins.has(requestOrigin)) throw new RequestError(403, "This app origin is unavailable.")
@@ -160,5 +164,5 @@ const server = createServer({ requestTimeout: 20000, headersTimeout: 10000 }, as
   }
 })
 
-server.listen(Number(process.env.PORT ?? 1424), "127.0.0.1")
+server.listen(Number(process.env.PORT ?? 1424), bind)
 for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => { server.close(); worker.stdin.end() })

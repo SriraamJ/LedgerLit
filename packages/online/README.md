@@ -71,3 +71,22 @@ Build `rehearse_online_migration` and `online_owner_engine` with Cargo using `--
 Build the main Windows test app with `VITE_LEDGERLIT_OWNER_WORKSPACE_URL` set to the same loopback origin. Use a disposable Tauri identifier, a content security policy that allows that origin, and a copy of the pre-migration books in the test profile. The test in `owner.clients.mjs` uses a local WebView debugging endpoint on port `4204`, the original synthetic database path in `LEDGERLIT_TEST_ORIGINAL_BOOKS`, and the fixture owner password in `LEDGERLIT_TEST_LOCAL_PASSWORD`. Run this only with disposable sample books.
 
 This is a release rehearsal for existing customers and products, quotations, and credit sales. Invoice series and stock location come from the restored company. Verify production onboarding, HTTPS deployment and the cutover of desktop writes before using a client company online. The online and pre-migration copies must never both accept live billing.
+
+## VPS rehearsal with sample books
+
+On the existing Webuzo host, pull the `online-demo` branch and run `bash packages/online/install-owner-pilot.sh` in the checkout from the root terminal. The pilot has its own Compose project and volume. The installer verifies the synthetic migration, adds the `/owner-pilot/` route ahead of the existing demo proxy, tests Apache before reloading, and checks the public HTTPS path. No customer data is accepted by the pilot seeder.
+
+```bash
+docker compose -f packages/online/owner-pilot.compose.yaml exec -T owner-pilot cat /pilot/owner-password
+```
+
+Use the generated password privately on the phone at `https://ledgerlit.shihaabtech.in/owner-pilot/` and inside the Windows rehearsal build. The Windows build uses `VITE_LEDGERLIT_OWNER_WORKSPACE_URL=https://ledgerlit.shihaabtech.in/owner-pilot` and a separate local sample profile. Use the same password for both online sessions.
+
+Start with **Demo - Counter Customer**, **Demo - Hex Bolt Kit**, quantity **1**. On the phone save a quotation. On Windows open it, mark it sent and accepted, select **DEMO-S** and **Main**, then convert it to an invoice. Open **Sales invoices** on the phone and check for the same number. On a fresh pilot the first post is `DEMO-S/000008`.
+
+```bash
+docker compose -f packages/online/owner-pilot.compose.yaml exec -T owner-pilot \
+  node packages/online/owner-pilot-check.mjs DEMO-S/000008
+```
+
+Use the actual synced invoice reference in the check. It compares all opening invoices, stock quantities and values by warehouse, receivables, and journal balances with the verified pilot baseline and reconciles each new invoice. The expected result is `"status":"matched"` with `"journalDifferencePaise":0`.
