@@ -21,9 +21,9 @@ const INVALID_FILE: Error = Error::Invalid("This file is not a valid LedgerLit b
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupInfo {
-    company_name: String,
-    company_id: String,
-    created_at: String,
+    pub(super) company_name: String,
+    pub(super) company_id: String,
+    pub(super) created_at: String,
     checksum: String,
 }
 
@@ -99,7 +99,7 @@ fn publish_scheduled_backup(directory: &Path, day: NaiveDate, bytes: &[u8]) -> R
     result.map_err(|_| failure())
 }
 
-fn copy_database(source: &Connection, target: &mut Connection) -> Result<()> {
+pub(super) fn copy_database(source: &Connection, target: &mut Connection) -> Result<()> {
     match Backup::new(source, target)?.step(-1)? {
         StepResult::Done => Ok(()),
         _ => Err(Error::Invalid(
@@ -219,7 +219,7 @@ fn pack(source: &Connection) -> Result<Vec<u8>> {
     Ok(backup)
 }
 
-fn schema(db: &Connection) -> Result<Vec<(String, String, String)>> {
+pub(super) fn schema(db: &Connection) -> Result<Vec<(String, String, String)>> {
     let mut query = db.prepare(
         "SELECT type,name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' AND sql IS NOT NULL ORDER BY type,name",
     )?;
@@ -227,7 +227,7 @@ fn schema(db: &Connection) -> Result<Vec<(String, String, String)>> {
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
-fn unpack(bytes: &[u8]) -> Result<(Connection, BackupInfo)> {
+pub(super) fn unpack(bytes: &[u8]) -> Result<(Connection, BackupInfo)> {
     if bytes.len() > MAX_BACKUP_BYTES {
         return Err(Error::Invalid("Select a LedgerLit backup of up to 64 MiB."));
     }

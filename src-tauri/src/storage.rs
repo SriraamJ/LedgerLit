@@ -65,6 +65,7 @@ pub mod auditor_pack;
 pub mod backup;
 pub mod bank_reconciliation;
 pub mod gstr2b;
+pub mod online_migration;
 pub mod reports;
 pub mod sales;
 pub mod workspace;

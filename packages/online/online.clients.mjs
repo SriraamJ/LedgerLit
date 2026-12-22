@@ -40,7 +40,12 @@ try {
     originalBooks = await localBooks()
     assert(originalBooks.workspace.products.length > 0, "Use a copy of populated local books.")
     assert(originalBooks.register.some(row => row.kind === "sale"), "The local fixture must contain sales.")
-    await native.getByRole("complementary", { name: "Main navigation" }).getByRole("button", { name: "Sales", exact: true }).click()
+    const navigation = native.getByRole("complementary", { name: "Main navigation" })
+    await navigation.getByRole("button", { name: "Settings", exact: true }).click()
+    await native.getByRole("button", { name: "Check my books", exact: true }).click()
+    await native.getByText(/^The restored copy matches the backup across \d+ tables\.$/).waitFor()
+    assert.deepEqual(await localBooks(), originalBooks)
+    await navigation.getByRole("button", { name: "Sales", exact: true }).click()
     await online.click()
     await native.getByRole("heading", { name: "Online workspace", exact: true }).waitFor()
   }

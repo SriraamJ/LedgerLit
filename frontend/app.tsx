@@ -59,6 +59,7 @@ import { BusinessLabels, CustomerFollowUps, CustomerWorkspace } from "./customer
 import { SupplierAccount, type SupplierTab } from "./supplier-account"
 import { PaymentCalendar } from "./payment-calendar"
 import { OnlineDemo } from "./online-demo"
+import { OnlineMigration } from "./online-migration"
 
 const onlineWorkspaceOrigin = import.meta.env.VITE_LEDGERLIT_ONLINE_WORKSPACE_URL || "https://ledgerlit.shihaabtech.in"
 
@@ -544,6 +545,7 @@ export function App() {
             {view === "settings" && <div className="stack"><AppearanceSettings value={preference} onChange={chooseAppearance} />
               {native && <AppVersion />}
               {native && !sample && canWrite && <OwnerRecoverySettings key={account.companyId} />}
+              {native && !sample && canWrite && <OnlineMigration key={account.companyId} />}
               {!sample && canWrite && <BusinessLabels key={account.companyId} products={currentWorkspace.products} />}
               {!sample && canWrite && <InvoiceDesignSettings key={account.companyId} design={currentWorkspace.invoiceDesign}
                 onSaved={() => setRevision(value => value + 1)} />}

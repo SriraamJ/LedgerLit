@@ -381,6 +381,13 @@ fn inspect_local_backup(
 }
 
 #[tauri::command(async)]
+fn review_online_migration(state: Database<'_>) -> CommandResult<crate::storage::online_migration::OnlineMigrationReview> {
+    database(&state)?
+        .review_online_migration()
+        .map_err(command_error)
+}
+
+#[tauri::command(async)]
 fn restore_local_backup(
     app: AppHandle,
     state: Database<'_>,
@@ -1632,6 +1639,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             list_companies,
+            review_online_migration,
             get_ledgerlit_version,
             desktop_updates::check_ledgerlit_update,
             desktop_updates::install_ledgerlit_update,
