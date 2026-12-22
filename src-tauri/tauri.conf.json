@@ -10,7 +10,7 @@
     "windows": [{ "label": "main", "title": "LedgerLit", "maximized": true, "width": 1392, "height": 900, "minWidth": 800, "minHeight": 560 }],
     "security": {
       "capabilities": [{ "identifier": "main-window", "windows": ["main"], "permissions": ["core:default", "core:window:allow-destroy"] }],
-      "csp": "default-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'"
+      "csp": "default-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost https://ledgerlit.shihaabtech.in; object-src 'none'; base-uri 'none'"
     }
   },
   "bundle": {

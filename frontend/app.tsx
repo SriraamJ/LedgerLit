@@ -53,11 +53,14 @@ import { BatchStockCounts, type BatchStart } from "./batch-stock-counts"
 import { WarehouseCounts } from "./warehouse-counts"
 import { ProductMarginReport } from "./product-margins"
 import { PurchaseOrderDrafts } from "./purchase-order-drafts"
-import { ChartBarIcon } from "@phosphor-icons/react"
+import { ChartBarIcon, GlobeHemisphereEastIcon } from "@phosphor-icons/react"
 import { BusinessAnalytics } from "./business-analytics"
 import { BusinessLabels, CustomerFollowUps, CustomerWorkspace } from "./customer-business"
 import { SupplierAccount, type SupplierTab } from "./supplier-account"
 import { PaymentCalendar } from "./payment-calendar"
+import { OnlineDemo } from "./online-demo"
+
+const onlineWorkspaceOrigin = import.meta.env.VITE_LEDGERLIT_ONLINE_WORKSPACE_URL || "https://ledgerlit.shihaabtech.in"
 
 const menus = [
   { name: "Workspace", items: [
@@ -135,6 +138,7 @@ function initials(name: string) { return name.trim().split(/\s+/).slice(0, 2).ma
 
 export function App() {
   const [view, navigate] = useState<View>("overview")
+  const [onlineOpen, setOnlineOpen] = useState(false)
   const [selectedOrderId, setSelectedOrderId] = useState<string>()
   const [initialReport, setInitialReport] = useState<ReportKind>("trial_balance")
   const { theme, preference, chooseAppearance } = useAppearance()
@@ -247,6 +251,7 @@ export function App() {
   }, [sample, account.companyId, month, revision])
 
   useEffect(() => {
+    if (onlineOpen) return
     function shortcut(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
@@ -255,7 +260,7 @@ export function App() {
     }
     window.addEventListener("keydown", shortcut)
     return () => window.removeEventListener("keydown", shortcut)
-  }, [])
+  }, [onlineOpen])
   useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(""), 4800)
@@ -426,6 +431,8 @@ export function App() {
       <AccessForm sample day={today()} account={account} onLocal={enterLocal} onSample={() => {}} close={() => {}} requiredLogin openRestore={() => setLoginRestore(true)} />}
   </Overlay>
 
+  if (onlineOpen) return <OnlineDemo origin={onlineWorkspaceOrigin} onBack={() => setOnlineOpen(false)} />
+
   return <div className="desktop-shell">
     <aside className="sidebar" aria-label="Main navigation">
       <div className="brand"><span className="brand-mark"><BookOpen weight="duotone" /></span><span className="brand-name">LedgerLit<span>.</span></span></div>
@@ -439,6 +446,8 @@ export function App() {
           aria-current={view === id ? "page" : undefined} aria-label={label} title={label} onClick={() => changeView(id)}><Icon weight={view === id ? "duotone" : "regular"} /><span>{label}</span></button>)}
       </div>)}</nav>
       <div className="sidebar-bottom">
+        {native && <button className="nav-item" aria-label="Online workspace" title="Online workspace"
+          onClick={() => void closeTransaction(() => { close(); setOnlineOpen(true) })}><GlobeHemisphereEastIcon /><span>Online workspace</span></button>}
         <button className={view === "settings" ? "nav-item current" : "nav-item"} aria-label="Settings" title="Settings" aria-current={view === "settings" ? "page" : undefined} onClick={() => changeView("settings")}><Settings2 /><span>Settings</span></button>
         <button className="account-switch" onClick={() => setDrawer({ kind: "access" })} title="Switch account"><span className="person-avatar">{initials(account.displayName)}</span>
           <span className="account-text"><strong>{account.displayName}</strong><small>{titleCase(account.role)}</small></span><ChevronDown /></button>

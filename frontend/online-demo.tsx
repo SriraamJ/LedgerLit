@@ -17,7 +17,7 @@ type Draft = { kind: Kind; customerId: string; lines: { itemId: string; quantity
 const titles = { quotation: "Quotation", invoice: "Sales invoice" }
 const blankLine = (): LineEdit => ({ key: crypto.randomUUID(), itemId: "", quantity: "1" })
 
-export function OnlineDemo({ origin }: { origin: string }) {
+export function OnlineDemo({ origin, onBack }: { origin: string; onBack?: () => void }) {
   const [token, setToken] = useState("")
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [synced, setSynced] = useState<Date>()
@@ -138,15 +138,22 @@ export function OnlineDemo({ origin }: { origin: string }) {
   }
   const opened = snapshot?.documents.find(entry => entry.id === activeDocument?.id) ?? activeDocument
 
+  function returnToLocal() {
+    if (form && !window.confirm("Discard the unsaved online document and return to your local books?")) return
+    onBack?.()
+  }
+
   return <div className="online-demo">
     <header className="online-bar"><div className="online-brand"><span className="online-brand-icon"><ReceiptIcon /></span><span>LedgerLit</span></div>
       <div className="page-actions">
+        {onBack && <Button variant="quiet" disabled={busy} onClick={returnToLocal}>Back to local books</Button>}
         {token && <Button variant="quiet" disabled={busy} onClick={signOut}>Sign out</Button>}
       </div>
     </header>
     <main className="online-main stack">
       {!snapshot ? <section className="panel online-sign-in">
-        <h1>Online sales demo</h1><p className="subtle">Use the same demo books on your phone and Windows.</p>
+        <h1>{onBack ? "Online workspace" : "Online sales demo"}</h1><p className="subtle">Use the same demo books on your phone and Windows.</p>
+        {onBack && <p className="subtle">Use sample customer and sales data for this workspace.</p>}
         {loadError && <Notice danger>{loadError}</Notice>}
         <form className="stack" onSubmit={event => {
           event.preventDefault()

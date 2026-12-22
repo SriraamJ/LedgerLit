@@ -6,6 +6,7 @@ const origin = process.env.LEDGERLIT_TEST_ORIGIN ?? "http://127.0.0.1:1421"
 assert.equal(new URL(origin).hostname, "127.0.0.1", "Run against a disposable localhost demo.")
 const token = process.env.LEDGERLIT_DEMO_TOKEN
 assert(token)
+const localPassword = process.env.LEDGERLIT_TEST_LOCAL_PASSWORD
 const endpoint = "http://127.0.0.1:4203"
 for (let remaining = 30; remaining > 0; remaining--) {
   try {
@@ -20,6 +21,29 @@ try {
   const native = windows.contexts()[0].pages().find(page => page.url().includes("tauri.localhost")) ?? windows.contexts()[0].pages()[0]
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await mobile.goto(origin)
+  native.setDefaultTimeout(12000)
+  const localBooks = () => native.evaluate(async () => {
+    const invoke = window.__TAURI_INTERNALS__.invoke
+    return {
+      workspace: await invoke("get_workspace"),
+      quotations: await invoke("list_quotations"),
+      register: await invoke("get_register", { from: "2026-01-01", through: "2026-12-31" }),
+    }
+  })
+  let originalBooks
+  if (localPassword) {
+    await native.locator('select[name="userId"]').selectOption({ label: "Demo Owner · owner" })
+    await native.getByLabel("Password or PIN").fill(localPassword)
+    await native.getByRole("button", { name: "Sign in", exact: true }).click()
+    const online = native.getByRole("button", { name: "Online workspace", exact: true })
+    await online.waitFor()
+    originalBooks = await localBooks()
+    assert(originalBooks.workspace.products.length > 0, "Use a copy of populated local books.")
+    assert(originalBooks.register.some(row => row.kind === "sale"), "The local fixture must contain sales.")
+    await native.getByRole("complementary", { name: "Main navigation" }).getByRole("button", { name: "Sales", exact: true }).click()
+    await online.click()
+    await native.getByRole("heading", { name: "Online workspace", exact: true }).waitFor()
+  }
   for (const page of [native, mobile]) {
     page.setDefaultTimeout(12000)
     await page.getByLabel("Demo access code").fill(token)
@@ -44,6 +68,15 @@ try {
   await mobile.getByRole("button", { name: "Sales invoices", exact: true }).click()
   await mobile.getByRole("button", { name: new RegExp(invoiceNumber) }).waitFor()
   console.log("The mobile-sized browser created a quotation, Windows picked it up automatically, and the converted invoice appeared back on mobile.")
+  if (originalBooks) {
+    await native.getByRole("button", { name: "Back to local books", exact: true }).click()
+    await native.getByRole("heading", { name: "Sales", exact: true }).waitFor()
+    assert.deepEqual(await localBooks(), originalBooks)
+    await native.getByRole("button", { name: "Online workspace", exact: true }).click()
+    await native.getByLabel("Demo access code").waitFor()
+    assert.equal(await native.getByLabel("Demo access code").inputValue(), "")
+    console.log("The main app returned to the local Sales page with identical local stock, parties, quotations, and register.")
+  }
 } finally {
   await browser.close().catch(() => {})
   await windows.close().catch(() => {})
