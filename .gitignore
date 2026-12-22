@@ -1,0 +1,26 @@
+node_modules/
+coverage/
+dist/
+target/
+/src-tauri/gen/
+/output/
+/tmp/
+
+# Local books and exported backups
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.ledgerlit-backup
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.dpapi

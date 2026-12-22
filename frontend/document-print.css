@@ -1,0 +1,62 @@
+.print-document { display: none; }
+.document-template-picker { display: grid; gap: .55rem; }
+.document-template-preview { width: 7rem; height: 5rem; border: 1px solid; border-radius: .35rem; padding: .5rem; overflow: hidden; }
+.document-template-preview > div { height: 1.15rem; border-bottom: 2px solid; margin-bottom: .4rem; }
+.document-template-preview > i { display: block; height: .16rem; width: 77%; background: #abb6c5; margin: .28rem 0; border-radius: 2px; }
+.document-template-preview > i:nth-child(4) { width: 91%; }
+.document-template-preview > i:last-child { width: 34%; margin-left: auto; }
+
+@page { size: A4 portrait; margin: 15mm; }
+@page report-wide { size: A4 landscape; margin: 15mm; }
+
+@media print {
+  html:has(.print-document), body:has(> .print-document) { height: auto; overflow: visible; background: white; }
+  body:has(> .print-document) > :not(.print-document), body:has(> .print-document) dialog::backdrop { display: none !important; }
+  .print-document {
+    display: block; color: #20232a; background: white; color-scheme: light;
+    font: 10pt/1.45 "Instrument Sans Variable", "Segoe UI", sans-serif;
+  }
+  .print-document h1, .print-document h2, .print-document h3 { line-height: 1.15; }
+  .print-document h1 { font-size: 24pt; margin-bottom: 5pt; overflow-wrap: anywhere; }
+  .print-document h2 { font-size: 17pt; margin-bottom: 5pt; }
+  .print-document h3 { font-size: 10pt; font-weight: 650; margin-bottom: 3pt; }
+  .print-heading, .print-parties, .print-totals { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18pt; break-inside: avoid; }
+  .print-heading { border-top: 3pt solid #27313f; border-bottom: 1pt solid #27313f; padding: 14pt 0 12pt; }
+  .print-heading > :last-child { text-align: right; overflow-wrap: anywhere; }
+  .print-logo { max-width: 90pt; max-height: 48pt; object-fit: contain; margin-bottom: 5pt; }
+  .print-bank { margin-top: 10pt; overflow-wrap: anywhere; }
+  .print-parties { padding: 13pt 0; }
+  .print-parties h3:not(:first-child) { margin-top: 8pt; }
+  .print-address, .print-reason p { white-space: pre-line; overflow-wrap: anywhere; }
+  .print-reason { padding-bottom: 9pt; }
+  .print-lines { width: 100%; border-collapse: collapse; }
+  .print-lines thead { display: table-header-group; }
+  .print-lines tr { break-inside: avoid; }
+  .print-lines th, .print-lines td { padding: 6pt 4pt; border-bottom: .6pt solid #d6dae0; vertical-align: top; }
+  .print-lines th { border-top: 1pt solid #27313f; border-bottom: 1pt solid #27313f; text-align: left; }
+  .print-lines td:first-child { width: 35%; overflow-wrap: anywhere; }
+  .print-lines small { display: block; font-size: 8pt; color: #515868; }
+  .print-lines .print-number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .print-totals { margin-top: 14pt; }
+  .print-totals dl > div { display: flex; justify-content: space-between; gap: 10pt; padding: 3pt 1pt; font-variant-numeric: tabular-nums; }
+  .print-totals dl > div:last-child { border-top: 3pt double #27313f; font-size: 12pt; font-weight: 650; margin-top: 4pt; }
+  .print-terms { margin-top: 16pt; padding-top: 8pt; border-top: 1pt solid #d6dae0; }
+  .print-template-signature, .print-template-minimal { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-template-signature .print-heading { background: #231b39; color: white; border: 0; border-bottom: 3pt solid #6451a4; padding: 18pt 16pt; }
+  .print-template-signature .print-parties > div { background: #f2eef9; padding: 10pt 12pt; }
+  .print-template-signature .print-lines th { background: #231b39; border-color: #231b39; color: white; }
+  .print-template-signature .print-lines tbody tr:nth-child(even) { background: #f2eef9; }
+  .print-template-signature .print-totals dl > div:last-child { border: 0; padding: 7pt 8pt; background: #231b39; color: white; }
+  .print-template-minimal .print-heading { background: #eaf3f9; color: #18334c; border: 0; border-left: 4pt solid #245e89; padding: 13pt 16pt; }
+  .print-template-minimal .print-lines th { background: #f1f7fa; border-color: #cddce8; color: #245e89; }
+  .print-template-minimal .print-totals dl > div:last-child { border-top: 1pt solid #245e89; color: #245e89; }
+  .print-report .print-heading { margin-bottom: 14pt; }
+  .print-report-wide { page: report-wide; }
+  .print-report dl > div { display: flex; justify-content: space-between; gap: 12pt; }
+  .print-report dt { font-weight: 600; }
+  .print-report dl dd { margin: 0; }
+  .print-report .print-report-totals { margin: 0 0 14pt; max-width: 90mm; break-inside: avoid; }
+  .print-report .print-lines td { overflow-wrap: anywhere; }
+  .print-report .print-lines td:first-child { width: auto; }
+  .print-report .print-lines th { white-space: normal; }
+}

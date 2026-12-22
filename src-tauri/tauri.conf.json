@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LedgerLit",
+  "identifier": "in.ledgerlit.desktop",
+  "build": {
+    "beforeBuildCommand": "npm run build -- --configLoader runner",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "title": "LedgerLit", "maximized": true, "width": 1392, "height": 900, "minWidth": 800, "minHeight": 560 }],
+    "security": {
+      "capabilities": [{ "identifier": "main-window", "windows": ["main"], "permissions": ["core:default", "core:window:allow-destroy"] }],
+      "csp": "default-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerHooks": "windows/update-backup.nsh" }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ5OEI4OERFRDY3OEI3RkMKUldUOHQzalczb2lMMlpyTkVmazd4ZE5XNFBJKzhUTW53Zy85Z1Q5bUlaelg5OTFXZzh4eFdpSCsK",
+      "endpoints": ["https://updates.shihaabtech.in/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  }
+}
