@@ -1,4 +1,6 @@
-use rusqlite::{types::ValueRef, OptionalExtension};
+use std::{fs, path::Path};
+
+use rusqlite::{types::ValueRef, OpenFlags, OptionalExtension};
 use sha2::{Digest, Sha256};
 
 use super::{backup, Connection, Error, Result, Serialize, Store};
@@ -37,14 +39,53 @@ impl Store {
 /// Verify an isolated restore of a verified backup without writing to the original books.
 pub fn rehearse_backup(bytes: &[u8]) -> Result<OnlineMigrationReview> {
     let (source, info) = backup::unpack(bytes)?;
-    check_copy(&source, info)
-}
-
-fn check_copy(source: &Connection, info: backup::BackupInfo) -> Result<OnlineMigrationReview> {
     let mut restored = Connection::open_in_memory()?;
     restored.pragma_update(None, "trusted_schema", false)?;
-    backup::copy_database(source, &mut restored)?;
-    let verified_tables = verify_restored_books(source, &restored)?;
+    backup::copy_database(&source, &mut restored)?;
+    review_copy(&source, &restored, info)
+}
+
+/// Publish a verified copy to a new file within the service's private data directory.
+pub fn stage_backup(bytes: &[u8], target: &Path) -> Result<OnlineMigrationReview> {
+    let (source, info) = backup::unpack(bytes)?;
+    let pending = target.with_file_name(format!(".migration-{}.sqlite3", super::Uuid::new_v4()));
+    let failure = || Error::Invalid("Could not stage the books in a new private database file.");
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    drop(options.open(&pending).map_err(|_| failure())?);
+    let result = (|| {
+        let mut target_db =
+            Connection::open_with_flags(&pending, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        target_db.pragma_update(None, "trusted_schema", false)?;
+        backup::copy_database(&source, &mut target_db)?;
+        drop(target_db);
+        fs::OpenOptions::new()
+            .write(true)
+            .open(&pending)
+            .and_then(|file| file.sync_all())
+            .map_err(|_| failure())?;
+        let reopened = Connection::open_with_flags(&pending, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        reopened.pragma_update(None, "trusted_schema", false)?;
+        let review = review_copy(&source, &reopened, info)?;
+        drop(reopened);
+        fs::hard_link(&pending, target).map_err(|_| failure())?;
+        Ok(review)
+    })();
+    let _ = fs::remove_file(pending);
+    result
+}
+
+fn review_copy(
+    source: &Connection,
+    restored: &Connection,
+    info: backup::BackupInfo,
+) -> Result<OnlineMigrationReview> {
+    let verified_tables = verify_restored_books(source, restored)?;
 
     let (invoice_count, invoice_total_paise) = restored.query_row(
         "SELECT count(*), coalesce(sum(total_paise),0) FROM sales_invoices WHERE deleted_at IS NULL",

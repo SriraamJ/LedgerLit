@@ -61,3 +61,13 @@ npm ci
 ```
 
 Open `output/LedgerLit-Online-Demo/LedgerLit-Online-Demo.exe` and enter the same code. Create a quotation on the phone and watch it appear in Windows. Convert it to an invoice once, then verify both clients show the same invoice and stock balance.
+
+## Private owner workspace rehearsal
+
+The private owner service uses a separate staged SQLite company and the same Rust posting engine as LedgerLit. Its sign-in uses the staged company's owner password (12–256 bytes). Only the owner can sign in. The shared demo access code and PostgreSQL demo database have no access to this service.
+
+Build `rehearse_online_migration` and `online_owner_engine` with Cargo using `--no-default-features --locked`. Run the migration example with a sample `.ledgerlit-backup` and a new database path in a private directory. It verifies the copy before publishing that file and fails if the destination already exists. Build the web client with `VITE_LEDGERLIT_OWNER_WEB=1`. Run `node packages/online/owner-server.mjs` with `LEDGERLIT_OWNER_ENGINE`, `LEDGERLIT_OWNER_DATABASE`, `LEDGERLIT_OWNER_FRONTEND` and `LEDGERLIT_OWNER_ORIGIN` pointing at the built engine, staged database, built web client and `http://127.0.0.1:1424`. The service listens on loopback.
+
+Build the main Windows test app with `VITE_LEDGERLIT_OWNER_WORKSPACE_URL` set to the same loopback origin. Use a disposable Tauri identifier, a content security policy that allows that origin, and a copy of the pre-migration books in the test profile. The test in `owner.clients.mjs` uses a local WebView debugging endpoint on port `4204`, the original synthetic database path in `LEDGERLIT_TEST_ORIGINAL_BOOKS`, and the fixture owner password in `LEDGERLIT_TEST_LOCAL_PASSWORD`. Run this only with disposable sample books.
+
+This is a release rehearsal for existing customers and products, quotations, and credit sales. Invoice series and stock location come from the restored company. Verify production onboarding, HTTPS deployment and the cutover of desktop writes before using a client company online. The online and pre-migration copies must never both accept live billing.

@@ -299,6 +299,20 @@ impl Store {
         expected: Option<i64>,
         input: QuoteInput,
     ) -> Result<Quotation> {
+        self.write_quotation(id, expected, input, None)
+    }
+
+    pub(crate) fn create_quotation_with_id(&mut self, request_id: Uuid, input: QuoteInput) -> Result<Quotation> {
+        self.write_quotation(None, None, input, Some(request_id))
+    }
+
+    fn write_quotation(
+        &mut self,
+        id: Option<Uuid>,
+        expected: Option<i64>,
+        input: QuoteInput,
+        request_id: Option<Uuid>,
+    ) -> Result<Quotation> {
         let p = self.begin_posting()?;
         let today = quotation_today();
         let previous = id.map(|id| find(&p.tx, p.company(), id)).transpose()?;
@@ -417,7 +431,7 @@ impl Store {
                 |row| row.get(0),
             )?;
             (
-                Uuid::new_v4(),
+                request_id.unwrap_or_else(Uuid::new_v4),
                 Some(number),
                 format!("QT/{number:06}"),
                 1,

@@ -62,6 +62,7 @@ import { OnlineDemo } from "./online-demo"
 import { OnlineMigration } from "./online-migration"
 
 const onlineWorkspaceOrigin = import.meta.env.VITE_LEDGERLIT_ONLINE_WORKSPACE_URL || "https://ledgerlit.shihaabtech.in"
+const ownerWorkspaceOrigin = import.meta.env.VITE_LEDGERLIT_OWNER_WORKSPACE_URL
 
 const menus = [
   { name: "Workspace", items: [
@@ -432,7 +433,7 @@ export function App() {
       <AccessForm sample day={today()} account={account} onLocal={enterLocal} onSample={() => {}} close={() => {}} requiredLogin openRestore={() => setLoginRestore(true)} />}
   </Overlay>
 
-  if (onlineOpen) return <OnlineDemo origin={onlineWorkspaceOrigin} onBack={() => setOnlineOpen(false)} />
+  if (onlineOpen) return <OnlineDemo origin={ownerWorkspaceOrigin || onlineWorkspaceOrigin} ownerWorkspace={Boolean(ownerWorkspaceOrigin)} onBack={() => setOnlineOpen(false)} />
 
   return <div className="desktop-shell">
     <aside className="sidebar" aria-label="Main navigation">
