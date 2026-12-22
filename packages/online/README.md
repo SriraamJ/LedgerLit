@@ -17,12 +17,14 @@ The shared access code gives access to a single demo company. It is generated on
 3. Pick a demo subdomain that points to your VPS. In the repository root, create a private `.env.online-demo` file. Replace the example origin with the HTTPS address you will use.
 
    ```sh
-   umask 077
-   {
-     printf 'LEDGERLIT_DEMO_PUBLIC_ORIGIN=https://ledgerlit-demo.shihaabtech.in\n'
-     printf 'LEDGERLIT_DEMO_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
-     printf 'LEDGERLIT_DEMO_TOKEN=%s\n' "$(openssl rand -hex 32)"
-   } > .env.online-demo
+   if [ ! -e .env.online-demo ]; then
+     umask 077
+     {
+       printf 'LEDGERLIT_DEMO_PUBLIC_ORIGIN=https://ledgerlit-demo.shihaabtech.in\n'
+       printf 'LEDGERLIT_DEMO_DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+       printf 'LEDGERLIT_DEMO_TOKEN=%s\n' "$(openssl rand -hex 32)"
+     } > .env.online-demo
+   fi
    ```
 
    The token is the demo access code. Read it on your VPS and share it privately with your testers. Keep the environment file in the application folder outside the public file directory.
