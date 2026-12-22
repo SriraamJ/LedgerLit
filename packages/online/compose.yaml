@@ -1,0 +1,33 @@
+name: ledgerlit-online-demo
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: packages/online/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      LEDGERLIT_DEMO_DATABASE_URL: "postgresql://ledgerlit:${LEDGERLIT_DEMO_DB_PASSWORD:?Generate a PostgreSQL password}@db:5432/ledgerlit_demo"
+      LEDGERLIT_DEMO_TOKEN: "${LEDGERLIT_DEMO_TOKEN:?Generate a demo access code}"
+      LEDGERLIT_DEMO_PUBLIC_ORIGIN: "${LEDGERLIT_DEMO_PUBLIC_ORIGIN:?Set the HTTPS origin for the dashboard}"
+    ports:
+      - "127.0.0.1:1421:1421"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ledgerlit_demo
+      POSTGRES_USER: ledgerlit
+      POSTGRES_PASSWORD: "${LEDGERLIT_DEMO_DB_PASSWORD:?Generate a PostgreSQL password}"
+    volumes:
+      - demo-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgerlit -d ledgerlit_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+volumes:
+  demo-db:

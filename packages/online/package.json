@@ -1,0 +1,12 @@
+{
+  "name": "@ledgerlit/online",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.mjs"
+  },
+  "dependencies": {
+    "@ledgerlit/gst-tax": "*",
+    "pg": "8.16.3"
+  }
+}
